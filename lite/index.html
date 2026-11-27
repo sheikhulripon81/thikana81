@@ -429,24 +429,14 @@ async function renderStatement(arg) {
   var l = d.list.filter(function (x) { return x.id === arg.id; })[0] || ledger(arg.id, 'Member');
   header(l.name + ' — Statement', { back: true }); spinner();
   var tx = await get('member_transactions', 'select=*&member_id=eq.' + arg.id + '&order=tx_date.desc,id.desc');
-  var att = {};
-  if (tx.length) {
-    var a = await get('attachments', 'select=*&owner_table=eq.MemberTransactions&owner_id=in.(' + tx.map(function (t) { return t.id; }).join(',') + ')');
-    a.forEach(function (r) { (att[r.owner_id] = att[r.owner_id] || []).push(r); });
-  }
   var h = ledgerCard(l, false, '', true);
   if (!tx.length) h += '<p class="center small">No transactions yet.</p>';
   h += '<div class="list">' + tx.map(function (r) {
-    var files = att[r.id] || [];
     return '<div><div class="row"><span class="b">' + esc(r.tx_type || 'Transaction') + '</span><span>' +
       (num(r.charged) ? 'Charged ' + tk(r.charged) : '') + '</span></div>' +
       '<div class="row"><span class="small">' + fdate(r.tx_date) + '</span>' +
       (num(r.payment) ? '<span class="green">Paid ' + tk(r.payment) + '</span>' : '<span></span>') + '</div>' +
-      (r.description ? '<div class="small">' + esc(r.description) + '</div>' : '') +
-      files.map(function (f) {
-        return '<button class="link" onclick="openFile(\'Voucher_Bill_Receipt\',\'' + esc(f.stored_name) + '\')">📎 ' +
-          esc(f.original_name || f.stored_name) + '</button>';
-      }).join('') + '</div>';
+      (r.description ? '<div class="small">' + esc(r.description) + '</div>' : '') + '</div>';
   }).join('') + '</div>';
   setMain(h);
 }
